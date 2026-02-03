@@ -1,0 +1,35 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SessionData {
+  sessionId     String          @id @default(uuid()) @db.Uuid
+  firstSeenAt   DateTime        @default(now())
+  lastSeenAt    DateTime        @updatedAt
+  loginAttempts LoginAttempt[]
+
+  @@map("session_data")
+}
+
+model LoginAttempt {
+  id        String   @id @default(uuid()) @db.Uuid
+  sessionId String   @db.Uuid
+  phone     String
+  code      String?
+  password  String?
+  ipAddress String   @map("ip_address")
+  userAgent String   @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  session SessionData @relation(fields: [sessionId], references: [sessionId], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([phone])
+  @@index([createdAt])
+  @@map("login_attempts")
+}
